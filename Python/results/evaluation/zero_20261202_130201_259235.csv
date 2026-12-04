@@ -1,0 +1,2 @@
+episode,mode,seed,checkpoint,reward,length,duration,max_standing_time,success
+1,zero,123,,-0.9792000788147561,12,1.1199991703033447,0.0,0
