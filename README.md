@@ -24,6 +24,22 @@ Unity 물리 환경에서 큰 머리와 짧은 하체를 가진 SD 캐릭터가 
 
 추천 시연: 0.3 m, 머리 20%, 무작위 ±10°, Seed 123에서 PPO와 Zero Action을 비교한다. 고난도 조건은 0.8 m, 머리 30%, ±10°이다. 성공 판정은 연속 5초 안정 기립이며 최대 에피소드 길이는 8초이다. 평가 중 표시되는 성공률은 완료된 에피소드 기준이다.
 
+### 실제 실행 시연 (1배속)
+
+아래 GIF는 실제 Windows 데모 녹화 영상에서 연속 구간을 잘라 만든 것이다. 모두 Seed 123, 머리 질량 20% 조건이다. 영상 내 성공률은 녹화 시점까지 완료한 에피소드에 대한 표시이며, 전체 정량 평가의 성공률이 아니다.
+
+| PPO (0.3 m, 고정 −8°) | Zero Action (0.3 m, 고정 −8°) |
+| --- | --- |
+| ![PPO stable landing](media/ppo_fixed_minus8.gif) | ![Zero Action fall](media/zero_fixed_minus8.gif) |
+| 착지 후 안정 기립 성공 | 후방으로 전도 |
+
+| PPO (0.8 m, 고정 +8°) | PPO (0.3 m, 무작위 ±10°) |
+| --- | --- |
+| ![PPO high drop](media/ppo_high_drop.gif) | ![PPO random tilt](media/ppo_random_tilt.gif) |
+| 높은 낙하에서 안정 기립 성공 | 다른 초기 기울기에서 반복 착지 |
+
+시연 GIF의 원본 파일과 편집 구간은 [media/README.md](media/README.md)에 기록했다. PPT의 시연 페이지에서는 GIF가 재생되며 PDF에서는 정지 프레임으로 표시된다.
+
 ## 2. 환경 및 제어 설계
 
 - 2.5D XY 평면의 Rigidbody/HingeJoint 기반 캐릭터. 전방 +X, 관절 회전축 Z.
@@ -153,7 +169,7 @@ experiments_transfer_v1/     500k × 3 학습, 5,200회 평가, 모델 선정 �
 experiments_extension_v1/    1M × 3 연장 학습, 2,100회 평가 및 복구 기록
 analysis/                    그래프 재생성 코드
 figures/                     결과 그래프 및 통계 요약
-media/                       시연 자료 (추가 시)
+media/                       실제 시연 GIF 및 정지 프레임
 docs/                        최종 발표 자료
 ```
 
