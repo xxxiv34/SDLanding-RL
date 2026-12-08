@@ -1,0 +1,5 @@
+{
+  "checkpoint": "checkpoints/ppo_symmetric_transfer_seed42_20261205_013910_053407/ppo_final.pt",
+  "sha256": "7c4148fea5161be47ad1afa56bec273dbcdb1e9c65eb6301db2394ee47d4ae5b",
+  "total_steps": 100000
+}

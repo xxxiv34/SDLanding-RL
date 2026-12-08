@@ -1,0 +1,6 @@
+{
+  "checkpoint": "checkpoints/ppo_ankle_fresh_seed44_20261205_025457_641569/ppo_final.pt",
+  "sha256": "7161fbe93423f4dca00ed020d9d7608e4df20baadad986bbcceff44351428e27",
+  "total_steps": 30000,
+  "elapsed_seconds": 84.88627409999026
+}

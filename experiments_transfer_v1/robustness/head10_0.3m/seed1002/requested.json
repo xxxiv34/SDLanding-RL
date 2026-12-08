@@ -1,0 +1,9 @@
+{
+  "protocol": "sdlanding-v2",
+  "seed": 1002,
+  "tilt": 10,
+  "height": 0.3,
+  "head_percent": 10,
+  "standing_time": 5,
+  "max_episode_time": 8
+}

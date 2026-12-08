@@ -131,14 +131,131 @@ public class SDCharacterAgent : Agent
         }
     }
 
+    // Experiment-only launch configuration. No flag = original behavior.
+    [System.Serializable]
+    private sealed class ExperimentConfig
+    {
+        public int seed;
+        public float tilt;
+        public float height;
+        public float head_percent;
+        public float standing_time;
+        public float max_episode_time;
+        public string protocol;
+    }
+
+    [System.Serializable]
+    private sealed class ExperimentReport
+    {
+        public ExperimentConfig applied;
+        public string scene;
+        public float fixed_dt, head_mass, torso_mass, total_mass, first_reset_height, first_reset_tilt;
+        public int decision_period, max_step, default_solver_iterations;
+        public float[] spring, damper, min_limit, max_limit;
+        public int[] solver_iterations;
+        public bool reward_v2;
+        public float[] stability, reward_parameters;
+    }
+
+    private bool experimentConfigured;
+    private ExperimentReport pendingExperimentReport;
+    private string experimentReportPath;
+
+    private static void ExperimentRequire(bool ok, string message)
+    {
+        if (!ok) throw new System.InvalidOperationException("Experiment: " + message);
+    }
+
+    private void ConfigureExperimentOnce()
+    {
+        if (experimentConfigured) return;
+        string[] args = System.Environment.GetCommandLineArgs();
+        int index = System.Array.IndexOf(args, "--sd-experiment-config");
+        if (index < 0) { experimentConfigured = true; return; }
+        ExperimentRequire(index + 1 < args.Length, "missing config file");
+        string path = args[index + 1];
+        var cfg = JsonUtility.FromJson<ExperimentConfig>(System.IO.File.ReadAllText(path));
+        ExperimentRequire(cfg != null && cfg.protocol == "sdlanding-v2", "invalid protocol");
+        ExperimentRequire(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "TrainingScene", "launch TrainingScene only");
+        ExperimentRequire(demoUI == null || !demoUI.isActiveAndEnabled, "disable LandingDemoUI");
+        var behavior = GetComponent<Unity.MLAgents.Policies.BehaviorParameters>();
+        var requester = GetComponent<DecisionRequester>();
+        ExperimentRequire(behavior != null && behavior.BehaviorType == Unity.MLAgents.Policies.BehaviorType.Default, "Behavior Type must be Default");
+        ExperimentRequire(requester != null && requester.DecisionPeriod == 1, "Decision Period must be 1");
+        ExperimentRequire(MaxStep == 0 && useRewardV2 && !useOnnxPolicy && !randomActions, "Max Step 0, Reward V2 ON, ONNX/Random OFF required");
+        ExperimentRequire(Mathf.Abs(Time.fixedDeltaTime - .02f) < .00001f, "Fixed Timestep must be .02");
+        ExperimentRequire(cfg.tilt >= 0 && cfg.tilt <= 20 && cfg.height >= 0 && cfg.height <= .8f + .00001f && cfg.head_percent >= 10 && cfg.head_percent <= 30 && cfg.standing_time > 0 && cfg.standing_time <= 5 && cfg.max_episode_time == 8, "invalid experiment parameters");
+        Rigidbody head = headSensor.GetComponentInParent<Rigidbody>();
+        ConfigureDemo(cfg.height, cfg.head_percent, true, cfg.tilt, cfg.seed, false, head);
+        targetStandingTime = cfg.standing_time;
+        maxEpisodeTime = cfg.max_episode_time;
+        logEpisodes = false;
+        var report = new ExperimentReport
+        {
+            applied = new ExperimentConfig { protocol = cfg.protocol, seed = cfg.seed, tilt = cfg.tilt, height = dropHeight, head_percent = head.mass * 10f, standing_time = targetStandingTime, max_episode_time = maxEpisodeTime },
+            scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+            fixed_dt = Time.fixedDeltaTime,
+            head_mass = head.mass,
+            torso_mass = torso.mass,
+            decision_period = requester.DecisionPeriod,
+            max_step = MaxStep,
+            default_solver_iterations = Physics.defaultSolverIterations,
+            reward_v2 = useRewardV2,
+            spring = new float[6],
+            damper = new float[6],
+            min_limit = new float[6],
+            max_limit = new float[6],
+            stability = new float[] { maxStableTilt, minStandingHeight, maxStableSpeed, maxStableAngularSpeed },
+            reward_parameters = new float[] { uprightSigma, linearSigma, angularSigma, balanceSigma, safeMargin }
+        };
+        var bodies = characterReset.GetComponentsInChildren<Rigidbody>();
+        report.solver_iterations = new int[bodies.Length];
+        for (int i = 0; i < bodies.Length; i++)
+        {
+            report.total_mass += bodies[i].mass;
+            report.solver_iterations[i] = bodies[i].solverIterations;
+        }
+        for (int i = 0; i < 6; i++)
+        {
+            ExperimentRequire(!controller.GetJoint(i).UsesNonlinearMapping, "nonlinear mapping must be OFF");
+            var joint = controller.GetJoint(i).GetComponent<HingeJoint>();
+            ExperimentRequire(joint.useSpring && !joint.useMotor && joint.useLimits, "joint spring/limits required");
+            report.spring[i] = joint.spring.spring;
+            report.damper[i] = joint.spring.damper;
+            report.min_limit[i] = joint.limits.min;
+            report.max_limit[i] = joint.limits.max;
+        }
+        experimentReportPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), "applied.json");
+        pendingExperimentReport = report;
+        experimentConfigured = true;
+    }
+
+    private void WriteExperimentReportAfterReset()
+    {
+        if (pendingExperimentReport == null) return;
+        float lowest = float.PositiveInfinity;
+        foreach (Collider col in characterReset.GetComponentsInChildren<Collider>())
+            if (col.enabled && !col.isTrigger && col.attachedRigidbody != null)
+                lowest = Mathf.Min(lowest, col.bounds.min.y);
+        float actualHeight = lowest - characterReset.GroundY;
+        ExperimentRequire(!float.IsInfinity(actualHeight) && !float.IsNaN(actualHeight) && Mathf.Abs(actualHeight - dropHeight) <= .002f, "reset height mismatch");
+        pendingExperimentReport.first_reset_height = actualHeight;
+        pendingExperimentReport.first_reset_tilt = characterReset.LastInitialTilt;
+        System.IO.File.WriteAllText(experimentReportPath, JsonUtility.ToJson(pendingExperimentReport, true));
+        Debug.Log("Experiment configured: " + experimentReportPath);
+        pendingExperimentReport = null;
+    }
+
     // Called when a new episode starts.
     public override void OnEpisodeBegin()
     {
         demoUI = GetComponent<LandingDemoUI>();
+        ConfigureExperimentOnce();
         if (demoUI != null && demoUI.isActiveAndEnabled)
             demoUI.BeforeEpisode(this);
 
         characterReset.ResetCharacter(dropHeight);
+        WriteExperimentReportAfterReset();
 
         headSensor.ResetSensor();
         torsoSensor.ResetSensor();

@@ -15,7 +15,8 @@ class SDLandingEnv:
         file_name=None,
         seed=42,
         time_scale=20.0,
-        no_graphics=False
+        no_graphics=False,
+        additional_args=None
     ):
         self.obs_size = 29
         self.action_size = 6
@@ -42,7 +43,8 @@ class SDLandingEnv:
             seed=seed,
             no_graphics=no_graphics,
             timeout_wait=300,
-            side_channels=[self.engine_channel]
+            side_channels=[self.engine_channel],
+            additional_args=additional_args
         )
 
     def _initialize_behavior(self):

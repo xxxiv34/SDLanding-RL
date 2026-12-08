@@ -1,0 +1,58 @@
+{
+  "version": "transfer-extension-v1",
+  "parent_protocol_sha256": "ce7254497585560946547720db08136cb9b95312d5df4fbb698e0adad2da3249",
+  "parent_models": {
+    "Legacy": "85ac0c01aefde0f9108388a25568dd8ec9c8665d24e6b12dd961548b4fdb2596",
+    "PPO-42": "07d5c2f5e9fd1c9801f0ec3093bb8406f8ff9982df109e1577c0589d6c7b1f82",
+    "PPO-43": "a8ecee13ad89610ace4611e547e4dc6c95d00b21896efe5c9aacb15207af532c",
+    "PPO-44": "7e41ac6b308782f0726b6095a6761ac7dca0b5f3d2d0889d708f8faa10a7fa58"
+  },
+  "training_seeds": [
+    42,
+    43,
+    44
+  ],
+  "additional_steps_per_run": 500000,
+  "total_steps_before": 500000,
+  "total_steps_after": 1000000,
+  "symmetric_steps_before": 370000,
+  "symmetric_steps_after": 870000,
+  "train_tilt": 15,
+  "train_standing": 1,
+  "train_height": 0.3,
+  "train_head_percent": 20,
+  "rollout": 10240,
+  "epochs": 5,
+  "minibatch": 128,
+  "time_scale": 20.0,
+  "graphics": false,
+  "eval_seeds": [
+    2001,
+    2002,
+    2003
+  ],
+  "episodes_per_batch": 100,
+  "eval_tilt": 15,
+  "eval_standing": 5,
+  "eval_height": 0.3,
+  "eval_head_percent": 20,
+  "evaluation": "deterministic; paired before/after; legacy reference only; no model selection",
+  "seed42_used_for_development": true,
+  "restart_note": "resume optimizer and weights; RNG reseeded as in transfer-v1; no RNG state restoration",
+  "build_sha256": "20da87ff0b4a12369856c4a7e971600117cadce103941d380daf53e9b0a8423a",
+  "excluded_path": "SDLandingTraining_Data/ML-Agents/Timers/TrainingScene_timers.json",
+  "code_sha256": {
+    "run_ankle_pilot.py": "871e4497a0c835487293b1148472542850cfa0e7c6c8f71f71c7f461731f4eaa",
+    "train_ppo_ankle_50hz.py": "5973668d752b7076d49f198fbae5a57580411c83727026327b6f72bc3aa362e0",
+    "train_ppo_symmetric_50hz.py": "53c5808deaa5310e7db48a373b040e8e988141f5797c9dbabda25b95769d64c9",
+    "experiment_runner.py": "518ade016abca14083cd7b93fb4cbdaff6c80a0f7077a37ebbe3bec875b56396",
+    "environment.py": "410dbcc937bac286fef1580a19021f2e2b1b7ff507336c174cf94de844f48f3c",
+    "networks.py": "a3edb4806c86153dca77e2c89029ae57c9caa9da17ac4239e5414ab5e8ced8a5",
+    "evaluate_feedback.py": "18c572792d2c13f8ad4720cb2675e6486bc6de6c084d5079cf50df2d4c0a6c76",
+    "run_transfer_experiments.py": "23e77c3d592a9187a261d818a83db57b1e71edd9069ef3ff859f6d1e3bac1cd9"
+  },
+  "extension_script_sha256": "03d56f88e8f341aaa42c00369371342db4bb429d3ef1aa514044c1c74ba4b509",
+  "python": "3.10.12 | packaged by Anaconda, Inc. | (main, Jul  5 2023, 19:01:18) [MSC v.1916 64 bit (AMD64)]",
+  "torch": "2.5.1+cpu",
+  "numpy": "1.23.5"
+}

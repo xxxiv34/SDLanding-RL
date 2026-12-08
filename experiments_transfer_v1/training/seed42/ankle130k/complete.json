@@ -1,0 +1,6 @@
+{
+  "checkpoint": "checkpoints/ppo_ankle_resume30000_seed42_20261205_012646_235088/ppo_final.pt",
+  "sha256": "d6d89b654f3781eae647b106e69ec541fcc9f62d8e54351d93fc8d7dda7dd9f7",
+  "total_steps": 130000,
+  "elapsed_seconds": 415.35514810000313
+}

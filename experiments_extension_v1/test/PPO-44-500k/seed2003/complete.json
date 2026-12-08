@@ -1,0 +1,12 @@
+{
+  "episodes": 100,
+  "successes": 49,
+  "success_rate": 0.49,
+  "mean_reward": 0.6004925225219285,
+  "mean_max_standing_time": 2.9339974194765093,
+  "falls": 41,
+  "timeouts": 10,
+  "elapsed_seconds": 96.65860100000282,
+  "checkpoint_sha256": "7e41ac6b308782f0726b6095a6761ac7dca0b5f3d2d0889d708f8faa10a7fa58",
+  "csv_sha256": "987a03bdf60ff61e1e40be845144af93fa21db44634107e7e342bbe14bd63654"
+}

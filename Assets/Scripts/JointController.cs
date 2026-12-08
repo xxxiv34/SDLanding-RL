@@ -29,6 +29,7 @@ public class JointController : MonoBehaviour
     public float CurrentAngle => CalculateAngle();
     public float CurrentVelocity => CalculateVelocity();
     public float TargetAngle => targetAngle;
+    public bool UsesNonlinearMapping => useNonlinearMapping;
 
     private void Awake()
     {

@@ -6,7 +6,7 @@ Unity 물리 환경에서 큰 머리와 짧은 하체를 가진 SD 캐릭터가 
 
 ## 1. Windows 데모 실행
 
-저장소의 **Releases**에서 `SDLanding_Windows_x64.zip`을 다운로드하고 전체 파일을 압축 해제한 뒤 `SD character RL.exe`를 실행한다. Unity Editor와 Python은 필요하지 않다. EXE와 함께 제공된 Data 폴더, DLL 등은 같은 위치에 유지한다.
+[GitHub Releases](https://github.com/xxxiv34/SDLanding-RL/releases)에서 `SDLanding_Windows_x64.zip`을 다운로드하고 전체 파일을 압축 해제한 뒤 `SD character RL.exe`를 실행한다. Unity Editor와 Python은 필요하지 않다. EXE와 함께 제공된 Data 폴더, DLL 등은 같은 위치에 유지한다.
 
 | UI 항목 | 기능 |
 | --- | --- |
@@ -48,32 +48,91 @@ A2C 및 PPO를 Python에서 직접 구현하였다. 최종 정책은 발목 PPO�
 | Rollout / Epoch / Minibatch | 10240 / 5 / 128 |
 | PPO clip / Value coefficient / Entropy coefficient | 0.2 / 0.5 / 0.001 |
 | Gradient clipping | 0.5 |
-| Training seed | 42 |
+| 배포 모델 Training seed | 42 (개발 이력) |
+| 독립 반복 학습 Seed | 42, 43, 44 |
 | Final checkpoint | 대칭 PPO 702,880 환경 step + 발목 PPO 130,000 step |
 
 학습 과정에서 행동 공간, 제어 주파수, 관절 제어 설정 및 추가 학습 등을 비교했다. 일부 비교는 여러 환경 설정이 함께 변경된 개발 단계 비교이며 엄밀한 단일 변수 절제 실험은 아니다.
 
 ![Development milestones](figures/04_development_milestones.png)
 
-## 4. 최종 평가 결과
+## 4. 최종 평가 및 독립 학습 실험
 
-최종 정책의 가중치를 고정하고 결정론적 행동으로 평가하였다. 기준 환경 (0.3 m, 머리 20%, 무작위 ±15°, 5초 기립, Seed 123)에서 85/100회 성공하였다.
+### 4.1 최종 배포 정책의 선정과 평가
 
-강건성 평가는 초기 기울기 균등 무작위 ±10°, 평가 시드 123/456/789, 조건별 시드당 100회로 구성하였다. 3가지 높이 × 3가지 머리 질량 × 3가지 시드 × 100회, 총 2,700회이다. 머리 질량 변화에 따라 몸통 질량을 조정하여 전체 질량은 10 kg으로 유지하였다.
+기존 개발 과정에서 얻은 Legacy 정책(발목 130,000 + 대칭 PPO 702,880 Step)을 신규 500k 정책 3개와 비교하였다. Validation Seed 123의 성공 횟수, 평균 Reward 순으로 모델을 선정한 뒤 새로운 Test Seed 1001/1002/1003으로 독립 평가하였다. 기준 환경은 0.3 m, 머리 20%, 초기 기울기 균등 무작위 ±15°, 연속 5초 안정 기립이다.
+
+| 모델 | 총 학습 Step | Validation (100회) | Test (300회) |
+| --- | ---: | ---: | ---: |
+| Legacy (배포 모델) | 832,880 | 84% | **88.7% (266/300)** |
+| PPO-42 | 500,000 | 51% | 63.7% |
+| PPO-43 | 500,000 | 49% | 61.3% |
+| PPO-44 | 500,000 | 47% | 52.0% |
+
+Legacy가 선정되었으므로 기존 PyTorch/ONNX 모델과 Windows Release를 유지한다. 이전 개발 평가 85/100회는 과거 평가 결과로 보존하고, 최종 독립 평가 결과와 혼용하지 않는다.
+
+### 4.2 동일 조건 Baseline 비교
+
+각 제어 방식에 동일한 초기 기울기 표본 300개를 사용하였다. Random Action은 대칭 행동을 무작위로 생성하며, Zero Action은 목표각 명령을 0으로 고정하지만 관절 스프링은 유지한다. Feedback은 접촉 후 발목을 제어하는 외부 PD 방식(Kp=1, Kd=0.35, sign=-1, 목표각 제한 20°)이다.
+
+| 방식 | 성공/300 | 성공률 | Wilson 95% CI | 평균 Reward |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 0 | 0.0% | 0.0–1.3% | -0.955 |
+| Zero | 2 | 0.7% | 0.2–2.4% | -0.907 |
+| Feedback | 174 | 58.0% | 52.3–63.4% | +0.634 |
+| PPO (Legacy) | 266 | 88.7% | 84.6–91.8% | +1.495 |
+
+동일 표본에서 PPO만 성공한 경우 92회, Feedback만 성공한 경우 0회이다 (McNemar 정확 검정 p < 0.001). 이는 평가한 고정 정책과 초기 조건에 대한 비교이며 모든 PPO 학습 Run이 Feedback보다 우수함을 의미하지 않는다.
+
+![Baseline comparison](figures/09_final_baselines.png)
+
+### 4.3 다중 학습 Seed 및 학습량 증가
+
+다중 Training Seed의 목적은 최적 Seed 탐색이 아니라 동일 학습 절차의 재현성과 변동성을 검증하는 것이다. Seed 42, 43, 44마다 무작위 초기화부터 발목 PPO를 독립적으로 학습하고, 각 Run 자체의 발목 정책을 대칭 PPO로 전이하였다. 최종 50 Hz 환경을 고정하였다.
+
+| 학습 단계 | 추가 Step | 누적 Step | 초기 기울기 | Rollout |
+| --- | ---: | ---: | --- | ---: |
+| 발목 신규 | 30,000 | 30,000 | ±5° | 2,048 |
+| 발목 추가 | 100,000 | 130,000 | ±5° | 2,048 |
+| 대칭 전이 | 100,000 | 230,000 | ±10° | 10,240 |
+| 대칭 추가 | 270,000 | 500,000 | ±15° | 10,240 |
+| 대칭 연장 | 500,000 | 1,000,000 | ±15° | 10,240 |
+
+학습 목표 1초, 평가 목표 5초, 초기 Std 0.15, 전이 시 신규 hip/knee Std 0.08을 적용하였다. 모든 Run에 동일한 학습 예산을 사용하였다. Resume은 가중치와 옵티마이저를 복구하되 RNG 상태를 복구하지 않고 같은 방식으로 재시드하였다. Seed 42는 절차 개발에 사용되었으며, Seed 43/44는 확정한 절차의 반복 학습이다.
+
+500k의 기존 평가를 본 뒤 세 Run 모두 1M까지 연장하기로 결정하였다. 따라서 별도의 새로운 평가 Seed 2001/2002/2003을 사용하여 500k와 1M 정책을 각각 300회씩 같은 초기 기울기 표본으로 비교하였다. Legacy는 참고 기준만 제공하며 이 실험에서는 모델을 다시 선정하지 않았다.
+
+| 학습 Seed | 500k (성공/300) | 1M (성공/300) | 변화 |
+| --- | ---: | ---: | ---: |
+| 42 | 59.3% (178) | 76.3% (229) | +17.0%p |
+| 43 | 58.3% (175) | 77.0% (231) | +18.7%p |
+| 44 | 50.3% (151) | 81.0% (243) | +30.7%p |
+| 평균 | 56.0% | 78.1% | +22.1%p |
+| 표본 표준편차 | 4.93%p | 2.52%p | -2.41%p |
+
+동일 표본에서 실패→성공 199건, 성공→실패 0건이었다. 세 Run 모두 개선되었고 관측된 Seed 간 편차도 감소하였다. 다만 독립 학습 수가 3개뿐이고 Legacy는 다른 개발 과정 및 학습량으로 만들어졌으므로, 배포 정책의 역사적 학습 절차가 독립적으로 재현되었다고 주장하지 않는다. Legacy의 동일 신규 평가 표본 성공률은 88.3% (265/300)였다.
+
+![Multi-seed paired evaluation](figures/12_multiseed_extension.png)
+
+![Training curves](figures/14_multiseed_learning.png)
+
+### 4.4 최종 정책 강건성 평가
+
+Legacy의 가중치를 고정한 상태에서 초기 기울기 균등 무작위 ±10°, 평가 Seed 1001/1002/1003, 조건별 시드당 100회로 총 2,700회 평가하였다. 머리 질량 변화에 따라 몸통 질량을 조정하여 전체 질량은 10 kg으로 유지하였다.
 
 | 머리 질량 비율 | 0.3 m | 0.5 m | 0.8 m |
 | --- | ---: | ---: | ---: |
-| 10% | 300/300 (100%) | 300/300 (100%) | 289/300 (96.3%) |
-| 20% | 300/300 (100%) | 300/300 (100%) | 281/300 (93.7%) |
-| 30% | 300/300 (100%) | 293/300 (97.7%) | 259/300 (86.3%) |
+| 10% | 300/300 (100%) | 300/300 (100%) | 295/300 (98.3%) |
+| 20% | 300/300 (100%) | 300/300 (100%) | 290/300 (96.7%) |
+| 30% | 300/300 (100%) | 297/300 (99.0%) | 272/300 (90.7%) |
 
-전체 2,622/2,700회 (97.1%) 성공. 이 값은 위 9개 조건을 동일 비중으로 합산한 결과이며, 모든 낙하 상황에 대한 일반적 성공률은 아니다.
+전체 **2,654/2,700회 (98.3%)** 성공. 기존 Seed 123/456/789의 개발 평가 2,622/2,700회 (97.1%)와 별개의 표본이며 모델 성능이 학습으로 향상된 것을 의미하지 않는다. 46회 실패 중 후방 기울기 38회, 전방 8회였고 Fall 45회, Timeout 1회였다.
 
-![Robustness heatmap](figures/07_robustness_heatmap.png)
+![Robustness heatmap](figures/10_final_robustness_heatmap.png)
 
-![Robustness confidence intervals](figures/06_robustness_ci.png)
+![Robustness confidence intervals](figures/11_final_robustness_ci.png)
 
-95% Wilson 신뢰구간은 조건별 에피소드 성공률의 불확실성을 나타낸다. 학습은 Seed 42의 한 계열에 대해 수행했으며, 평가 시드를 3개로 나눈 것은 독립적으로 학습된 모델 3개를 의미하지 않는다. 같은 시드의 초기 기울기 표본을 조건 간 재사용했으므로 조건 간 독립 표본으로 해석하지 않는다. 높은 낙하 높이와 큰 머리 질량에서는 성공률이 낮아지며, 2.5D 환경 밖의 일반화 및 실제 로봇 적용은 검증하지 않았다.
+Wilson 95% 신뢰구간은 고정 정책의 조건별 에피소드 성공률에 대한 불확실성이다. 독립 학습 Seed 3개의 평균 ± 표본 표준편차는 별개 지표이다. 같은 초기 기울기 표본을 조건 간 재사용했으므로 조건 간 독립 표본으로 취급하지 않는다. 2.5D 환경 밖의 일반화, 통제된 A2C/PPO 비교 및 Reward 절제 실험은 검증하지 않았다.
 
 ## 5. 저장소 구조
 
@@ -89,11 +148,13 @@ Python/                      A2C/PPO 구현, 환경 연결, 학습/평가 스크
   requirements.txt           설치용 의존성
   environment_versions.txt   실제 실험 환경 패키지 기록
 models/                      최종 배포 모델
-experiments/                 강건성 평가 등 CSV 원본
+experiments/                 기존 개발·강건성 평가 CSV
+experiments_transfer_v1/     500k × 3 학습, 5,200회 평가, 모델 선정 기록
+experiments_extension_v1/    1M × 3 연장 학습, 2,100회 평가 및 복구 기록
 analysis/                    그래프 재생성 코드
 figures/                     결과 그래프 및 통계 요약
 media/                       시연 자료 (추가 시)
-docs/                        발표 자료 (추가 시)
+docs/                        최종 발표 자료
 ```
 
 최종 모델: [PyTorch checkpoint](models/ppo_final.pt) · [ONNX policy](models/SDLandingPolicy.onnx). Windows 실행 빌드는 Releases에서 별도 배포한다.
@@ -162,6 +223,30 @@ python train_ppo_symmetric_50hz.py --resume ../models/ppo_final.pt --steps 10000
 
 독립 실행형 학습을 원하면 TrainingScene만 포함하는 별도 Windows 빌드를 만들고, Python 명령에 `--env <학습용 exe 경로> --no-graphics`를 추가한다. 배포용 DemoScene EXE는 Python 학습 환경으로 사용하지 않는다.
 
+### 자동화 실험 코드 및 기록
+
+`Python/experiment_runner.py`, `train_ppo_ankle_50hz.py`, `run_ankle_pilot.py`, `run_transfer_experiments.py`, `run_extension_experiments.py`, `resume_extension_evaluation.py`는 추가 실험의 실제 실행 코드이다. TrainingScene만 포함하는 학습용 Build를 사용하며 자동화 실행 인자로 Unity에 조건을 전달한다. `requested.json`과 `applied.json`으로 실제 환경 적용값을 검증한다.
+
+아래는 **새 빌드에서 저장된 배포 모델을 평가**하는 예제이다. 학습용 실행 파일은 별도로 `Build/Experiment_v2/SDLandingTraining.exe`에 생성하고, `Python` 폴더에서 PowerShell로 실행한다. 원래 결과 폴더는 덮어쓰지 않는다.
+
+```powershell
+@'
+from pathlib import Path
+from types import SimpleNamespace
+import experiment_runner as r
+from resume_extension_evaluation import eval_batch_fixed
+args = SimpleNamespace(
+    env=Path('../Build/Experiment_v2/SDLandingTraining.exe').resolve(),
+    time_scale=20., graphics=False)
+model = Path('../models/ppo_final.pt').resolve()
+for seed in (1001, 1002, 1003):
+    eval_batch_fixed(args, Path(f'../recheck/legacy_seed{seed}').resolve(),
+                     r.config(seed, tilt=15, standing=5), 100, 'ppo', model)
+'@ | python -
+```
+
+원래 학습 및 평가 실행 순서는 `run_ankle_pilot.py`, `run_transfer_experiments.py --stage all`, `run_extension_experiments.py --stage all`이며, 연장 평가 중 float32 기립 시간 경계의 판정 오류는 `resume_extension_evaluation.py`로 복구하였다. 각 스크립트는 `--help`에서 옵션을 확인할 수 있다. 원래 실행 시 사용한 빌드와 코드의 SHA256 검증, 절대 경로 및 기존 사전 실험 기록에 대한 의존성이 있으므로 다른 PC에서 원본 Run을 그대로 재개하는 것은 보장하지 않는다. 새 재현 실험은 별도 결과 경로와 별도 프로토콜을 사용해야 한다. 신규 Build의 SHA256이 역사적 Build와 다르다는 이유로 원본 기록을 변경하면 안 된다. 원본 CSV 기반 통계 재현은 Unity 없이 9절의 명령으로 가능하다.
+
 ## 8. ONNX 변환 및 Unity 독립 실행
 
 `Python` 폴더에서:
@@ -182,6 +267,17 @@ ONNX 입력은 float32 `[1,29]`, 출력은 float32 `[1,6]`이다. Actor의 결�
 conda activate sdrl
 python -m pip install pandas==2.2.3
 python analysis/make_figures.py --root .
+python analysis/make_final_figures.py --root .
 ```
 
 `Python/results/` 및 `experiments/`의 CSV를 읽고 `figures/`에 PNG, SVG, 통계 CSV를 출력한다. 분석 방법과 데이터 제한은 [analysis/README.md](analysis/README.md), 원본 대응 관계는 [source_manifest.csv](figures/source_manifest.csv), 강건성 통계는 [robustness_summary.csv](figures/robustness_summary.csv)를 참조한다.
+
+추가 실험 그래프는 `experiments_transfer_v1/`과 `experiments_extension_v1/` (또는 동일 이름의 원본 ZIP)을 읽어 생성한다. `figures/final_statistics.json`, `final_*_summary.csv` 및 `final_seed_pairs.csv`에 재계산한 결과를 기록한다. 각 완료 기록의 CSV 및 체크포인트 해시를 확인하고, 전후 비교와 Feedback/PPO 비교의 실제 초기 기울기 순서를 검증한다.
+
+## 10. 보고서 및 참고문헌
+
+- [최종 PowerPoint 보고서](docs/SDLanding_RL_Report_Final.pptx) · [PDF](docs/SDLanding_RL_Report_Final.pdf)
+- Mnih et al. (2016), *Asynchronous Methods for Deep Reinforcement Learning*, ICML.
+- Schulman et al. (2016), *High-Dimensional Continuous Control Using Generalized Advantage Estimation*, ICLR.
+- Schulman et al. (2017), [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
+- Agarwal et al. (2021), [Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://arxiv.org/abs/2108.13264), NeurIPS.

@@ -1,0 +1,6 @@
+{
+  "checkpoint": "checkpoints/ppo_symmetric_resume370000_seed42_20261205_112051_395056/ppo_final.pt",
+  "sha256": "f7b7aaf2362a06f10c1308c4ad741ff2d236a1a245fe995126c54540ef71db4b",
+  "total_steps": 870000,
+  "elapsed_seconds": 1947.3371865999943
+}

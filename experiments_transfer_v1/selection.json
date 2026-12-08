@@ -1,0 +1,63 @@
+{
+  "selected": "Legacy",
+  "sha256": "85ac0c01aefde0f9108388a25568dd8ec9c8665d24e6b12dd961548b4fdb2596",
+  "validation": [
+    {
+      "model": "Legacy",
+      "steps": 832880,
+      "episodes": 100,
+      "successes": 84,
+      "success_rate": 0.84,
+      "mean_reward": 1.3690040896893299,
+      "mean_max_standing_time": 4.216796278953552,
+      "falls": 16,
+      "timeouts": 0,
+      "elapsed_seconds": 65.09890630000154,
+      "checkpoint_sha256": "85ac0c01aefde0f9108388a25568dd8ec9c8665d24e6b12dd961548b4fdb2596",
+      "csv_sha256": "56ce2c2a27134b1da8fc8ad8cdb79b06db4e88dc545fa286976a2add5435d37e"
+    },
+    {
+      "model": "PPO-42",
+      "steps": 500000,
+      "episodes": 100,
+      "successes": 51,
+      "success_rate": 0.51,
+      "mean_reward": 0.44448110610879327,
+      "mean_max_standing_time": 2.560197740793228,
+      "falls": 49,
+      "timeouts": 0,
+      "elapsed_seconds": 53.18945299999905,
+      "checkpoint_sha256": "07d5c2f5e9fd1c9801f0ec3093bb8406f8ff9982df109e1577c0589d6c7b1f82",
+      "csv_sha256": "2d08ea37394a8cb4ee8c03995f5459f1317be53487dec82ab9d165f5654d4000"
+    },
+    {
+      "model": "PPO-43",
+      "steps": 500000,
+      "episodes": 100,
+      "successes": 49,
+      "success_rate": 0.49,
+      "mean_reward": 0.38975218434360487,
+      "mean_max_standing_time": 2.459797829389572,
+      "falls": 51,
+      "timeouts": 0,
+      "elapsed_seconds": 50.93255370002589,
+      "checkpoint_sha256": "a8ecee13ad89610ace4611e547e4dc6c95d00b21896efe5c9aacb15207af532c",
+      "csv_sha256": "7fd7bbdb7cef361a19794578761f98b3d04746d9510af12c9898a1881acab843"
+    },
+    {
+      "model": "PPO-44",
+      "steps": 500000,
+      "episodes": 100,
+      "successes": 47,
+      "success_rate": 0.47,
+      "mean_reward": 0.4870357262339589,
+      "mean_max_standing_time": 2.642797675728798,
+      "falls": 47,
+      "timeouts": 6,
+      "elapsed_seconds": 64.36779009999009,
+      "checkpoint_sha256": "7e41ac6b308782f0726b6095a6761ac7dca0b5f3d2d0889d708f8faa10a7fa58",
+      "csv_sha256": "046ac2d1172f74f20dff14e0a3ac0f456ae5064827c8e707118261810823b049"
+    }
+  ],
+  "rule": "success count descending; mean reward descending; steps ascending; model ID ascending"
+}

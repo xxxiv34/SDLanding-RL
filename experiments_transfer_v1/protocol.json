@@ -1,0 +1,92 @@
+{
+  "version": "transfer-v1",
+  "training_seeds": [
+    42,
+    43,
+    44
+  ],
+  "seed42_used_for_development": true,
+  "phases": [
+    {
+      "name": "ankle30k",
+      "additional_steps": 30000,
+      "tilt": 5,
+      "rollout": 2048
+    },
+    {
+      "name": "ankle130k",
+      "additional_steps": 100000,
+      "tilt": 5,
+      "rollout": 2048
+    },
+    {
+      "name": "symmetric100k",
+      "additional_steps": 100000,
+      "tilt": 10,
+      "rollout": 10240
+    },
+    {
+      "name": "symmetric370k",
+      "additional_steps": 270000,
+      "tilt": 15,
+      "rollout": 10240
+    }
+  ],
+  "training_standing_time": 1,
+  "initial_std": 0.15,
+  "transfer_new_std": 0.08,
+  "validation_seed": 123,
+  "test_seeds": [
+    1001,
+    1002,
+    1003
+  ],
+  "episodes_per_batch": 100,
+  "evaluation_standing_time": 5,
+  "baseline_modes": [
+    "zero",
+    "random",
+    "feedback"
+  ],
+  "robustness_heights": [
+    0.3,
+    0.5,
+    0.8
+  ],
+  "robustness_head_percents": [
+    10,
+    20,
+    30
+  ],
+  "robustness_tilt": 10,
+  "build_sha256": "20da87ff0b4a12369856c4a7e971600117cadce103941d380daf53e9b0a8423a",
+  "pilot_build_audit": {
+    "original_pilot_sha256": "6c286e99aef8a253ff37217939fb1882d6982098fec849520bd09c8059e92d22",
+    "full_sha256_at_check": "efeb3faf6004106d8afc473d2feb379943238583726e2799b43a137895878320",
+    "stable_sha256_at_check": "20da87ff0b4a12369856c4a7e971600117cadce103941d380daf53e9b0a8423a",
+    "excluded_path": "SDLandingTraining_Data/ML-Agents/Timers/TrainingScene_timers.json",
+    "evidence": "user accepted timer-only mtime evidence; original non-timer hashes unavailable"
+  },
+  "legacy_sha256": "85ac0c01aefde0f9108388a25568dd8ec9c8665d24e6b12dd961548b4fdb2596",
+  "pilot_checkpoint_hashes": [
+    "44079914b7ec764fd0872eaa47fedb0e3c13e464370d021377b98227ca97cba3",
+    "d6d89b654f3781eae647b106e69ec541fcc9f62d8e54351d93fc8d7dda7dd9f7",
+    "7c4148fea5161be47ad1afa56bec273dbcdb1e9c65eb6301db2394ee47d4ae5b",
+    "07d5c2f5e9fd1c9801f0ec3093bb8406f8ff9982df109e1577c0589d6c7b1f82"
+  ],
+  "time_scale": 20.0,
+  "graphics": false,
+  "code_sha256": {
+    "run_ankle_pilot.py": "871e4497a0c835487293b1148472542850cfa0e7c6c8f71f71c7f461731f4eaa",
+    "train_ppo_ankle_50hz.py": "5973668d752b7076d49f198fbae5a57580411c83727026327b6f72bc3aa362e0",
+    "train_ppo_symmetric_50hz.py": "53c5808deaa5310e7db48a373b040e8e988141f5797c9dbabda25b95769d64c9",
+    "experiment_runner.py": "518ade016abca14083cd7b93fb4cbdaff6c80a0f7077a37ebbe3bec875b56396",
+    "environment.py": "410dbcc937bac286fef1580a19021f2e2b1b7ff507336c174cf94de844f48f3c",
+    "networks.py": "a3edb4806c86153dca77e2c89029ae57c9caa9da17ac4239e5414ab5e8ced8a5",
+    "evaluate_feedback.py": "18c572792d2c13f8ad4720cb2675e6486bc6de6c084d5079cf50df2d4c0a6c76",
+    "run_transfer_experiments.py": "23e77c3d592a9187a261d818a83db57b1e71edd9069ef3ff859f6d1e3bac1cd9"
+  },
+  "python": "3.10.12 | packaged by Anaconda, Inc. | (main, Jul  5 2023, 19:01:18) [MSC v.1916 64 bit (AMD64)]",
+  "torch": "2.5.1+cpu",
+  "numpy": "1.23.5"
+}

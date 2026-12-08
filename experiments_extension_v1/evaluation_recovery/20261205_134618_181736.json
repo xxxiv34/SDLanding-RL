@@ -1,0 +1,26 @@
+{
+  "protocol_sha256": "641be88c34d5aae9cb653cf6102fb804a74cf86b3c0d4b90714acc1910aa524f",
+  "recovery_script_sha256": "561f9e1bdce6e3b3c991876c73eda02827a2e59a316a10a7e214d1b4f4a40c12",
+  "classification": "Unity terminal reward constants, retain standing consistency checks; near-threshold negative terminal is failure if standing fraction < 1",
+  "completed_batches_reused": [
+    "test/Legacy/seed2001",
+    "test/PPO-42-500k/seed2001",
+    "test/PPO-42-1000k/seed2001",
+    "test/PPO-43-500k/seed2001",
+    "test/PPO-43-1000k/seed2001",
+    "test/PPO-44-500k/seed2001",
+    "test/PPO-44-1000k/seed2001",
+    "test/Legacy/seed2002",
+    "test/PPO-42-500k/seed2002",
+    "test/PPO-42-1000k/seed2002",
+    "test/PPO-43-500k/seed2002",
+    "test/PPO-43-1000k/seed2002",
+    "test/PPO-44-500k/seed2002",
+    "test/PPO-44-1000k/seed2002",
+    "test/Legacy/seed2003",
+    "test/PPO-42-500k/seed2003"
+  ],
+  "incomplete_batches_archived": [
+    "test/PPO-42-1000k/seed2003"
+  ]
+}

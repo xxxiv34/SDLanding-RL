@@ -1395,10 +1395,10 @@ MonoBehaviour:
   fixedInitialTilt: 0
   initialTiltDistribution: 0
   hardAngleThreshold: 10
-  tiltSeed: 789
+  tiltSeed: 42
   logInitialTilt: 0
   lastInitialTilt: 0
-  dropHeight: 0.8
+  dropHeight: 0.3
   resetRequested: 0
   autoReset: 0
   resetInterval: 5
@@ -1440,13 +1440,15 @@ MonoBehaviour:
   torsoSensor: {fileID: 1949881021}
   leftFootSensor: {fileID: 1531031147}
   rightFootSensor: {fileID: 478115168}
-  dropHeight: 0.8
+  dropHeight: 0.3
   targetStandingTime: 5
   maxEpisodeTime: 8
   maxStableTilt: 12
   minStandingHeight: 0.85
   maxStableSpeed: 0.25
   maxStableAngularSpeed: 0.5
+  useOnnxPolicy: 0
+  landingInference: {fileID: 0}
   randomActions: 0
   logEpisodes: 0
   standingTime: 0
@@ -1868,7 +1870,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1176316186}
   serializedVersion: 5
-  m_Mass: 3
+  m_Mass: 2
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -2521,7 +2523,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1949881018}
   serializedVersion: 5
-  m_Mass: 2.6
+  m_Mass: 3.6
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}

@@ -203,7 +203,7 @@ def train(args, env, root=Path('.'), restored=None):
                        clip_epsilon=CLIP, learning_rate=LR,
                        value_coef=VALUE_COEF, entropy_coef=ENTROPY_COEF,
                        max_grad_norm=MAX_GRAD_NORM,
-                       unity_settings_note='Manually set Inspector; not verified by Python; reset sequence restarts on resume'), f, indent=2, default=str)
+                       unity_settings_note=('Experiment runner verifies applied.json before first action; RNG restarts on phase resume' if hasattr(args, 'unity_config') else 'Manually set Inspector; not verified by Python; reset sequence restarts on resume')), f, indent=2, default=str)
     recent_rewards, recent_success, recent_length, recent_standing = (deque(maxlen=100) for _ in range(4))
     steps, updates, episode = start_steps, start_updates, 0
     print(f"Start step {steps} | Target step {target_steps} | Start update {updates} | Std {model.log_std.detach().clamp(-3,.5).exp().tolist()}", flush=True)

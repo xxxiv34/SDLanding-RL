@@ -1,0 +1,40 @@
+{
+  "n_runs": 3,
+  "paired_seeds": [
+    2001,
+    2002,
+    2003
+  ],
+  "per_training_seed": [
+    {
+      "seed": 42,
+      "before_rate": 0.5933333333333334,
+      "after_rate": 0.7633333333333333,
+      "delta_pp": 16.999999999999993,
+      "improved_episodes": 51,
+      "regressed_episodes": 0
+    },
+    {
+      "seed": 43,
+      "before_rate": 0.5833333333333334,
+      "after_rate": 0.77,
+      "delta_pp": 18.666666666666664,
+      "improved_episodes": 56,
+      "regressed_episodes": 0
+    },
+    {
+      "seed": 44,
+      "before_rate": 0.5033333333333333,
+      "after_rate": 0.81,
+      "delta_pp": 30.666666666666675,
+      "improved_episodes": 92,
+      "regressed_episodes": 0
+    }
+  ],
+  "before_mean": 0.56,
+  "before_sample_sd": 0.04932882862316252,
+  "after_mean": 0.7811111111111111,
+  "after_sample_sd": 0.02523959264800125,
+  "mean_delta_pp": 22.11111111111111,
+  "sample_sd_delta_pp": 7.456044031025616
+}
